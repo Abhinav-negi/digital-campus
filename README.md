@@ -4,6 +4,7 @@ A class space + student commons for one institution: an Express 5 API (`server/`
 
 ## Quick start
 ```
+cp .env.example .env         # local settings (npm run setup also creates it)
 npm install
 npm run setup                 # once: your Gmail + App Password → .env (see "Email" below); skip to keep mails in the log
 npm run db:start              # postgres:5432, no Docker; keep this terminal open
