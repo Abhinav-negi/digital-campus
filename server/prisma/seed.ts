@@ -36,9 +36,9 @@ const branches = [
   { id: 'me', code: 'ME', name: 'Mechanical Engineering' },
   { id: 'ie', code: 'IE', name: 'Instrumentation Engineering' },
 ];
-const chief = { id: 'a1', role: 'staff' as const, isAdmin: true, isChief: true, name: 'Office of Academics', email: 'academics@demo.edu', status: 'active' as const };
+const chief = { id: 'a1', role: 'staff' as const, isAdmin: true, isChief: true, name: 'Office of Academics', email: 'admin@demo.edu', status: 'active' as const };
 // The demo cast has a public password and the prod seed truncates, so both are guarded.
-if (!prod && config.NODE_ENV === 'production') throw new Error('Refusing the demo seed (password campus123) in production; use SEED_MODE=prod');
+if (!prod && config.NODE_ENV === 'production') throw new Error('Refusing the demo seed (password abhi8193) in production; use SEED_MODE=prod');
 
 async function truncateAll(tx: Prisma.TransactionClient) {
   const tables = Object.values(Prisma.ModelName).map((m) => `"${m}"`).join(', ');
@@ -59,10 +59,10 @@ async function seedProd() {
 }
 
 async function seedDemo() {
-  const passwordHash = await hashPassword('campus123'); // scrypt is slow: hash once, reuse
+  const passwordHash = await hashPassword('abhi8193'); // scrypt is slow: hash once, reuse
 
   const teachers = [
-    { id: 't1', name: 'Dr. Meera Iyer', email: 'meera.iyer@demo.edu', dept: 'Computer Science' },
+    { id: 't1', name: 'Dr. Meera Iyer', email: 'teacher@demo.edu', dept: 'Computer Science' },
     { id: 't2', name: 'Prof. Arjun Rao', email: 'arjun.rao@demo.edu', dept: 'Mathematics' },
     { id: 't3', name: 'Dr. Sana Khan', email: 'sana.khan@demo.edu', dept: 'Physics' },
     { id: 't4', name: 'Prof. David Mathew', email: 'david.mathew@demo.edu', dept: 'Computer Science' },
@@ -98,7 +98,7 @@ async function seedDemo() {
     for (let i = 1; i <= sizes[c.id]; i++, n++) {
       const name = n === 1 ? 'Riya Patel' : `${first[(n * 7) % first.length]} ${last[(n * 3) % last.length]}`;
       const sid = `${prefix[c.id]}${String(i).padStart(3, '0')}`;
-      students.push({ id: 's' + n, name, sid, email: `${sid.toLowerCase()}@students.demo.edu`, classId: c.id, status: i > sizes[c.id] - 2 ? 'invited' : 'active' });
+      students.push({ id: 's' + n, name, sid, email: n === 1 ? 'cr@demo.edu' : n === 2 ? 'student@demo.edu' : `${sid.toLowerCase()}@students.demo.edu`, classId: c.id, status: i > sizes[c.id] - 2 ? 'invited' : 'active' });
     }
     n = c.id === 'c1' ? 31 : c.id === 'c2' ? 51 : n;
     if (c.id === 'c3') n = 67;
@@ -374,7 +374,7 @@ async function seedDemo() {
   console.log(Object.fromEntries(counts.filter(([, c]) => c > 0)));
   console.log(`Class day ${classDay.toISOString().slice(0, 10)} (weekday ${dow}): ${cancelledName} cancelled, make-up 09:30-10:30 clashes with slot ${c1Today[0].id}`);
   console.log(`Pending teacher invites:\n  ${inviteLinks.join('\n  ')}`);
-  console.log(`Seeded the demo world in ${Date.now() - started}ms. Password for every active account: campus123`);
+  console.log(`Seeded the demo world in ${Date.now() - started}ms. Password for every active account: abhi8193`);
 }
 
 (prod ? seedProd() : seedDemo())

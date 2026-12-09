@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test';
 import { audit } from '../src/lib/audit.js';
 import { addDays, dow, today } from '../src/lib/dates.js';
 import { db } from '../src/lib/db.js';
+import { demoRecipient } from '../src/lib/mail.js';
 import { notify } from '../src/lib/notify.js';
 
 test('today() is the institution date, not UTC: rolls over at 18:30 UTC for IST', () => {
@@ -69,4 +70,13 @@ test('notify skips users who muted the type, but never class-change', async () =
   await db.user.update({ where: { id: a }, data: { mutedTypes: ['post', 'class-change'] } });
   assert.deepEqual(await notify([a, b], 'post', {}), { count: 1 });
   assert.deepEqual(await notify([a, b], 'class-change', {}), { count: 2 });
+});
+
+test('demoRecipient: demo.edu mail goes to one Gmail with a + tag; real addresses and no inbox pass through', () => {
+  const inbox = 'me@gmail.com';
+  assert.equal(demoRecipient('admin@demo.edu', inbox), 'me+admin@gmail.com');
+  assert.equal(demoRecipient('25CSEA003@students.demo.edu', inbox), 'me+25csea003@gmail.com');
+  assert.equal(demoRecipient('friend@college.ac.in', inbox), 'friend@college.ac.in');
+  assert.equal(demoRecipient('x@notdemo.edu', inbox), 'x@notdemo.edu');
+  assert.equal(demoRecipient('admin@demo.edu', undefined), 'admin@demo.edu');
 });
