@@ -45,7 +45,7 @@ test('login: web gets an HttpOnly cookie, app gets a Bearer token; /auth/me work
     { id: 'c2', name: 'CSE · 2nd year · B', role: 'teacher', isClassTeacher: false },
   ]);
   assert.deepEqual(meera.flags, { commons: false, banned: false });
-  const chief = (await (await agent('academics@demo.edu')).get('/api/v1/auth/me').expect(200)).body;
+  const chief = (await (await agent('admin@demo.edu')).get('/api/v1/auth/me').expect(200)).body;
   assert.deepEqual([chief.user.isAdmin, chief.user.isChief, chief.classes], [true, true, []]);
 });
 

@@ -50,7 +50,7 @@ test('staff invite creates an invited staff user + invite; re-post resends; an a
   assert.equal(invites.length, 1);
   assert.notEqual(invites[0]!.tokenHash, firstInvite.tokenHash);
   assert.equal(await db.auditLog.count({ where: { targetId: first.body.user.id, action: { startsWith: 'staff.invite' } } }), 2);
-  await a.post('/api/v1/admin/staff-invites').send({ name: 'Meera', email: 'meera.iyer@demo.edu', dept: 'CS' }).expect(409);
+  await a.post('/api/v1/admin/staff-invites').send({ name: 'Meera', email: 'teacher@demo.edu', dept: 'CS' }).expect(409);
 });
 
 test("disabling ends the user's sessions immediately; enabling restores access", async () => {

@@ -14,6 +14,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "setup": "node scripts/setup.mjs",
     "db:start": "node scripts/db.mjs",
     "db:reset": "npm run db:reset -w server --if-present",
     "gen:api": "npm run gen:api -w server --if-present && npm run gen:api -w web --if-present"

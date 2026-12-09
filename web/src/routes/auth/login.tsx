@@ -6,17 +6,26 @@ import { meQuery } from '../../api/hooks';
 import { homeOf } from '../../router';
 import { AuthCard } from './card';
 
+// Seeded demo cast (server/prisma/seed.ts). Build with VITE_DEMO_LOGINS=off to hide.
+const DEMO = [['Admin', 'admin@demo.edu'], ['Teacher', 'teacher@demo.edu'], ['CR', 'cr@demo.edu'], ['Student', 'student@demo.edu']] as const;
+const DEMO_PASSWORD = 'abhi8193';
+const showDemo = import.meta.env?.VITE_DEMO_LOGINS !== 'off';
+
 export function Component() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    return login(String(f.get('email')), String(f.get('password')));
+  }
+
+  async function login(email: string, password: string) {
     setBusy(true);
-    const { error } = await api.POST('/auth/login', { body: { email: String(f.get('email')), password: String(f.get('password')), client: 'web' } });
+    const { error } = await api.POST('/auth/login', { body: { email, password, client: 'web' } });
     // 401 "Email or password is wrong", 429, network: the server's message, inline.
     if (error) {
       setBusy(false);
@@ -40,6 +49,16 @@ export function Component() {
         <p className="err" role="alert">{err}</p>
         <button className="btn primary block" disabled={busy}>Log in</button>
         <p className="small" style={{ textAlign: 'center' }}><Link to="/forgot">Forgot password?</Link></p>
+        {showDemo && (
+          <div className="stack">
+            <p className="small muted" style={{ textAlign: 'center' }}>Demo accounts · one click (password {DEMO_PASSWORD})</p>
+            <div className="row wrap" style={{ justifyContent: 'center' }}>
+              {DEMO.map(([label, email]) => (
+                <button key={email} type="button" className="btn sm" disabled={busy} title={email} onClick={() => login(email, DEMO_PASSWORD)}>{label}</button>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
     </AuthCard>
   );

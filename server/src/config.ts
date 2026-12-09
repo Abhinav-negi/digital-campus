@@ -14,6 +14,7 @@ const schema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   SMTP_FROM: z.string().min(1),
+  DEMO_INBOX: z.email().optional(), // set = mail to *demo.edu goes to this Gmail as you+<name>@gmail.com
   S3_ENDPOINT: z.url().optional(), // unset = local disk in .data/uploads (D14)
   S3_REGION: z.string().min(1),
   S3_BUCKET: z.string().min(1),
