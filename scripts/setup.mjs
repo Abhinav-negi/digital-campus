@@ -1,6 +1,6 @@
 // `npm run setup`: one Gmail sends every email and receives every demo user's mail (DEMO_INBOX).
 // Asks for the Gmail address + App Password, sends a test email, and only then writes them into .env.
-import { chmodSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import nodemailer from 'nodemailer';
 
@@ -49,7 +49,8 @@ try {
   process.exit(1);
 }
 
-if (!existsSync(envPath)) copyFileSync(`${root}.env.example`, envPath);
+if (!existsSync(envPath)) writeFileSync(envPath, readFileSync(`${root}.env.example`), { mode: 0o600 });
+chmodSync(envPath, 0o600); // private before the App Password goes in (an existing .env may be 664)
 const values = {
   SMTP_HOST: 'smtp.gmail.com',
   SMTP_PORT: '587',
@@ -65,5 +66,4 @@ for (const [key, value] of Object.entries(values)) {
   env = re.test(env) ? env.replace(re, () => line) : `${env.trimEnd()}\n${line}\n`;
 }
 writeFileSync(envPath, env);
-chmodSync(envPath, 0o600); // it holds the App Password
 console.log(`Test email sent to ${to} and settings saved to .env. Check your inbox, then restart \`npm run dev\`.`);
