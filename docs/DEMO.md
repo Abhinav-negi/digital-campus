@@ -114,6 +114,7 @@ Reseeded dev DB (`npm run db:reset`), password `abhi8193`, `npm run dev`. Browse
 | # | Step | Result | Evidence |
 |---|---|---|---|
 | 0 | One-click demo logins | PASS | Login page shows Admin / Teacher / CR / Student; each lands on its home (`/a` Inbox, `/t` Today, `/s` Today for the CR and the student). |
+| 0b | Every page in each role's menu, browser console | PASS (browser) | Clicked each one-click button, then opened every menu page: Student and CR `/s`, `/s/class`, `/s/commons`, `/s/me`; Teacher `/t`, `/t/classes`, class board / Students / Attendance tabs, `/t/upcoming`, and `/s/commons` -> the 403 page; Admin `/a`, `/a/people`, `/a/classes`, a class, `/a/commons`, `/a/school`, `/a/audit`, `/t`. All render data; no JavaScript errors in the console (only the expected 401 from the logged-out "who am I" check and 409 from the code screen asking for a code before one is open). Unknown URLs such as `/t/inbox` show "Coming soon" (catch-all, not linked from any menu). |
 | 1a | Admin invites a teacher; teacher accepts | PASS (browser) | Admin -> People -> Add teacher "Prof. Nikhil Verma", `nikhil@demo.edu` -> invite mail in the dev log -> link -> Set a password -> lands on `/t` "Good morning, Prof. Verma". |
 | 1b | Teacher creates a class, pastes rows, picks a CR; student accepts | PASS (browser) | New class IT · V: pasted 3 rows -> "2 ready · 1 bad email" -> CR 25ITV001 -> roster "2 students · 2 invited" with CR, Resend, Remove CR. 25ITV001 opened its link -> Join your class -> password -> skills -> "You're in. Welcome to IT · 1st year · V". |
 | 3 | CR imports via chatbot JSON | PASS (browser) | `cr@demo.edu` -> Class -> Edit -> Import with a chatbot -> Exam datesheet -> pasted JSON -> Preview -> Confirm -> "Datesheet added · 1 exams", item on the board and in Edit history. CR Today shows the timetable with Clash / Cancelled badges and attendance %. |
@@ -126,8 +127,8 @@ Reseeded dev DB (`npm run db:reset`), password `abhi8193`, `npm run dev`. Browse
 | 10 | Start next semester | PASS (API) | Nikhil on IT · V: `terms/next` 200 -> terms [2, 1]. |
 | - | Checks | PASS | `npm run typecheck` clean, `npm test` server 185/185 + web 14/14, `npm run build` OK. |
 
-Not re-checked this run (passed in QA-02b, code unchanged since): step 2 Make CR from the Students tab, 5a roll-call %, 6 clashes and the bell, 7 Focus/join/accept, 8 the 403 page and audit row, 10 past-term read-only, student Log out.
+Not re-checked this run (passed in QA-02b, code unchanged since): step 2 Make CR from the Students tab, 5a roll-call %, 6 clashes and the bell, 7 Focus/join/accept, 8 the conversation-read audit row, 10 past-term read-only, student Log out on a phone.
 
 Real Gmail delivery is checked by the user with `npm run setup` (it sends a test mail to `you+setup@gmail.com`); the redirect itself (`admin@demo.edu` -> `you+admin@gmail.com`) is unit-tested in `server/test/lib.test.ts`.
 
-Data left behind: teacher `nikhil@demo.edu`, class "IT · 1st year · V" (semester 2, 25ITV001 active CR, 25ITV002 invited), exam "Viva demo mid-term" (18 Dec) on CSE A, posts "Viva demo: lab safety" and "Viva demo: notes attached", ticket and project "Viva demo: …", one code check-in for Myra. `npm run db:reset` clears it.
+`npm run setup` was run under a terminal with test values: wrong inputs are refused, the password is hidden, and a refused Gmail login saves nothing (the send was stubbed, so no real mail was sent). The dev DB was reset with `npm run db:reset` after this run.
