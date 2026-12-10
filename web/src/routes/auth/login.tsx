@@ -51,7 +51,7 @@ export function Component() {
         <p className="small" style={{ textAlign: 'center' }}><Link to="/forgot">Forgot password?</Link></p>
         {showDemo && (
           <div className="stack">
-            <p className="small muted" style={{ textAlign: 'center' }}>Demo accounts · one click (password {DEMO_PASSWORD})</p>
+            <p className="small muted" style={{ textAlign: 'center' }}>Demo accounts · one click</p>
             <div className="row wrap" style={{ justifyContent: 'center' }}>
               {DEMO.map(([label, email]) => (
                 <button key={email} type="button" className="btn sm" disabled={busy} title={email} onClick={() => login(email, DEMO_PASSWORD)}>{label}</button>
