@@ -36,9 +36,9 @@ const branches = [
   { id: 'me', code: 'ME', name: 'Mechanical Engineering' },
   { id: 'ie', code: 'IE', name: 'Instrumentation Engineering' },
 ];
-const chief = { id: 'a1', role: 'staff' as const, isAdmin: true, isChief: true, name: 'Office of Academics', email: 'academics@demo.edu', status: 'active' as const };
+const chief = { id: 'a1', role: 'staff' as const, isAdmin: true, isChief: true, name: 'Office of Academics', email: 'admin@demo.edu', status: 'active' as const };
 // The demo cast has a public password and the prod seed truncates, so both are guarded.
-if (!prod && config.NODE_ENV === 'production') throw new Error('Refusing the demo seed (password campus123) in production; use SEED_MODE=prod');
+if (!prod && config.NODE_ENV === 'production') throw new Error('Refusing the demo seed (password abhi8193) in production; use SEED_MODE=prod');
 
 async function truncateAll(tx: Prisma.TransactionClient) {
   const tables = Object.values(Prisma.ModelName).map((m) => `"${m}"`).join(', ');
@@ -59,10 +59,10 @@ async function seedProd() {
 }
 
 async function seedDemo() {
-  const passwordHash = await hashPassword('campus123'); // scrypt is slow: hash once, reuse
+  const passwordHash = await hashPassword('abhi8193'); // scrypt is slow: hash once, reuse
 
   const teachers = [
-    { id: 't1', name: 'Dr. Meera Iyer', email: 'meera.iyer@demo.edu', dept: 'Computer Science' },
+    { id: 't1', name: 'Dr. Meera Iyer', email: 'teacher@demo.edu', dept: 'Computer Science' },
     { id: 't2', name: 'Prof. Arjun Rao', email: 'arjun.rao@demo.edu', dept: 'Mathematics' },
     { id: 't3', name: 'Dr. Sana Khan', email: 'sana.khan@demo.edu', dept: 'Physics' },
     { id: 't4', name: 'Prof. David Mathew', email: 'david.mathew@demo.edu', dept: 'Computer Science' },
@@ -98,7 +98,7 @@ async function seedDemo() {
     for (let i = 1; i <= sizes[c.id]; i++, n++) {
       const name = n === 1 ? 'Riya Patel' : `${first[(n * 7) % first.length]} ${last[(n * 3) % last.length]}`;
       const sid = `${prefix[c.id]}${String(i).padStart(3, '0')}`;
-      students.push({ id: 's' + n, name, sid, email: `${sid.toLowerCase()}@students.demo.edu`, classId: c.id, status: i > sizes[c.id] - 2 ? 'invited' : 'active' });
+      students.push({ id: 's' + n, name, sid, email: n === 1 ? 'cr@demo.edu' : n === 2 ? 'student@demo.edu' : `${sid.toLowerCase()}@students.demo.edu`, classId: c.id, status: i > sizes[c.id] - 2 ? 'invited' : 'active' });
     }
     n = c.id === 'c1' ? 31 : c.id === 'c2' ? 51 : n;
     if (c.id === 'c3') n = 67;
@@ -207,7 +207,7 @@ async function seedDemo() {
     };
   });
   const projects = [
-    { id: 'pr0', ownerId: who('cse', 4), title: 'Digital Campus · SoET Open Source', description: "This semester's flagship: build the platform you're using right now. Every branch has a role: web and backend (CSE, IT), attendance hardware experiments (ECE, IE), a 3D-printed kiosk stand (ME), plus design, testing and docs. Look for issues labelled good first issue.", roles: ['Frontend', 'Backend', 'Hardware (ECE/IE)', 'CAD (ME)', 'Design', 'Testing', 'Docs'], repo: 'github.com/soet-open-source/digital-campus', status: 'building', featured: true, community: true, flagship: true, members: [{ userId: who('cse', 4), role: 'Maintainer' }, { userId: 's1', role: 'Frontend' }, { userId: who('it', 3), role: 'Backend' }, { userId: who('ece', 3), role: 'Hardware' }, { userId: who('me', 2), role: 'CAD' }, { userId: who('ie', 4), role: 'Sensors' }, { userId: who('it', 1), role: 'Docs' }], createdAt: ts(-25) },
+    { id: 'pr0', ownerId: who('cse', 4), title: 'Digital Campus · SoET Open Source', description: "This semester's flagship: build the platform you're using right now. Every branch has a role: web and backend (CSE, IT), attendance hardware experiments (ECE, IE), a 3D-printed kiosk stand (ME), plus design, testing and docs. Look for issues labelled good first issue.", roles: ['Frontend', 'Backend', 'Hardware (ECE/IE)', 'CAD (ME)', 'Design', 'Testing', 'Docs'], repo: 'github.com/Abhinav-negi/digital-campus', status: 'building', featured: true, community: true, flagship: true, members: [{ userId: who('cse', 4), role: 'Maintainer' }, { userId: 's1', role: 'Frontend' }, { userId: who('it', 3), role: 'Backend' }, { userId: who('ece', 3), role: 'Hardware' }, { userId: who('me', 2), role: 'CAD' }, { userId: who('ie', 4), role: 'Sensors' }, { userId: who('it', 1), role: 'Docs' }], createdAt: ts(-25) },
     { id: 'pr1', ownerId: 's1', title: 'Campus Events', description: 'One page that lists every club event and fest happening this month, so nobody misses anything.', roles: ['Frontend', 'Design', 'Content'], repo: 'github.com/riya1/campus-events', status: 'building', featured: true, community: false, members: [{ userId: 's1', role: 'Owner · Frontend' }, { userId: 's7', role: 'Backend' }, { userId: 's33', role: 'Design' }], createdAt: ts(-18) },
     { id: 'pr2', ownerId: 's12', title: 'Library Seat Finder', description: 'IoT sensors on library desks that show free seats live on a web page.', roles: ['Arduino', 'Backend', 'Hardware'], repo: 'github.com/kabir12/seat-finder', status: 'looking', featured: false, community: false, members: [{ userId: 's12', role: 'Owner · Hardware' }, { userId: 's52', role: 'Electronics' }], createdAt: ts(-6) },
     { id: 'pr3', ownerId: 's31', title: 'Notes Hub (community project)', description: 'The student body wants one open notes archive for every subject. Anyone can contribute notes, code or design.', roles: ['Anyone', 'Frontend', 'Moderation', 'Writing'], repo: 'github.com/dc-community/notes-hub', status: 'building', featured: true, community: true, members: [{ userId: 's31', role: 'Owner' }, { userId: 's4', role: 'Frontend' }, { userId: 's9', role: 'Writing' }, { userId: 's55', role: 'Notes' }, { userId: 's18', role: 'Backend' }], createdAt: ts(-30) },
@@ -374,7 +374,7 @@ async function seedDemo() {
   console.log(Object.fromEntries(counts.filter(([, c]) => c > 0)));
   console.log(`Class day ${classDay.toISOString().slice(0, 10)} (weekday ${dow}): ${cancelledName} cancelled, make-up 09:30-10:30 clashes with slot ${c1Today[0].id}`);
   console.log(`Pending teacher invites:\n  ${inviteLinks.join('\n  ')}`);
-  console.log(`Seeded the demo world in ${Date.now() - started}ms. Password for every active account: campus123`);
+  console.log(`Seeded the demo world in ${Date.now() - started}ms. Password for every active account: abhi8193`);
 }
 
 (prod ? seedProd() : seedDemo())
