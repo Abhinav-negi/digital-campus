@@ -4,7 +4,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { db } from '../src/lib/db.js';
 import { openApiDocument } from '../src/lib/openapi.js';
-import { ORIGIN, agent, resetDb } from './helpers.js';
+import { ORIGIN, PASSWORD, agent, resetDb } from './helpers.js';
 
 // QA-01: the wall, end to end (ARCH §3). Every (method, path) in the OpenAPI document × every role.
 //
@@ -288,7 +288,7 @@ test('named walls: teacher on /commons, CR on attendance writes, a student on ot
   assert.equal(await hit(WHO.outsiderStudent, 'get', `/classes/${CLASS}/attendance?subjectId=${SUBJECT}`), 403);
   // a subject teacher takes attendance for their own subject only
   assert.equal(await hit(WHO.subjectTeacher, 'post', '/attendance-sessions', { subjectId: 'sub6', date: DAY }), 403);
-  assert.equal(await hit(WHO.admin, 'delete', '/me', { password: 'campus123' }), 409, 'the chief cannot delete themselves');
+  assert.equal(await hit(WHO.admin, 'delete', '/me', { password: PASSWORD }), 409, 'the chief cannot delete themselves');
   // a banned student loses the Commons but keeps the class space
   assert.equal(await hit(WHO.banned, 'get', '/commons/board-posts'), 403);
   assert.equal(await hit(WHO.banned, 'get', `/classes/${CLASS}/board`), 200);

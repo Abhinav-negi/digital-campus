@@ -8,6 +8,7 @@ import { useBranches, useCreateClass, useInvitePreview } from '../queries';
 
 // PROTO teacher.html:396-425, :517-538. ARCH §9.1.
 const ORD = ['', '1st', '2nd', '3rd', '4th'];
+const SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 const SAMPLE = ['25ME001, ananya.s@students.demo.edu', '25ME002, rahul.k@students.demo.edu', '25ME003, sara.m@students.demo.edu', '25ME004, dev.p@students.demo.edu', '25ME005, ira.n@students.demo.edu', '25ME006, kabir.t@students.demo.edu', '25ME002, rahul.dup@students.demo.edu', '25ME007, not-an-email'].join('\n');
 
@@ -109,10 +110,11 @@ export function NewClass({ base = '/t/classes', teacher }: { base?: string; teac
               <select className="input" id="ncb" value={branch?.id ?? ''} onChange={(e) => setBranchId(e.target.value)}>
                 {branches.data?.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}</select></div>
             <div className="field"><label htmlFor="ncy">Admission year</label>
-              <input className="input" id="ncy" type="number" min={2000} max={2100} value={year} onChange={(e) => setYear(Number(e.target.value))} />
-              <p className="muted small">{year >= 2000 && year <= 2100 ? yearLabel(year) : 'Enter a year from 2000 to 2100'}</p></div>
+              <select className="input" id="ncy" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                {[0, 1, 2, 3].map((i) => defaultAdmissionYear() - i).map((y) => <option key={y} value={y}>{y} · {yearLabel(y)}</option>)}</select></div>
             <div className="field"><label htmlFor="ncs">Section <span className="muted small">(optional)</span></label>
-              <input className="input" id="ncs" maxLength={8} placeholder="e.g. A" value={section} onChange={(e) => setSection(e.target.value)} /></div>
+              <select className="input" id="ncs" value={section} onChange={(e) => setSection(e.target.value)}>
+                <option value="">No section</option>{SECTIONS.map((s) => <option key={s}>{s}</option>)}</select></div>
             <p className="muted small">Class name: <strong>{name}</strong></p>
             <div className="field"><label htmlFor="ncm">Minimum attendance %</label>
               <input className="input" id="ncm" type="number" min={1} max={100} value={min} onChange={(e) => setMin(Number(e.target.value))} /></div>

@@ -13,17 +13,17 @@ export const resetDb = () => {
   execFileSync(process.execPath, ['--import', 'tsx', 'prisma/seed.ts'], { cwd: `${import.meta.dirname}/..`, env, stdio: ['ignore', 'ignore', 'inherit'] });
 };
 
-/** Seeded users by role (prisma/seed.ts ids). Password for every active account: campus123. */
+/** Seeded users by role (prisma/seed.ts ids). Password for every active account: abhi8193. */
 export const users = {
   student: 's1', // Riya Patel, CSE 2A (c1)
   cr: 's1', // Riya is c1's CR
   teacher: 't1', // Dr. Meera Iyer, c1 class teacher
   subjectTeacher: 't2', // Prof. Arjun Rao, teaches c1/c2/c3 subjects, class teacher of none
   outsider: 't3', // Dr. Sana Khan, teaches c1 + c3, not c2
-  admin: 'a1', // the chief, academics@demo.edu
+  admin: 'a1', // the chief, admin@demo.edu
 } as const;
 export type Role = keyof typeof users;
-export const PASSWORD = 'campus123';
+export const PASSWORD = 'abhi8193';
 export const ORIGIN = new URL(process.env.APP_URL!).origin;
 
 /**
