@@ -46,6 +46,13 @@ Invite links are built from `APP_URL`, so `localhost` links won't open on a phon
 2. In `.env`: `APP_URL=http://192.168.1.20:5173`, then start the web app with `npm run dev -w web -- --host` (and the server with `npm run dev -w server`).
 3. Open `http://192.168.1.20:5173` on the laptop **and** the phones. Writes check that the browser's origin matches `APP_URL`, so `localhost` won't work in this setup.
 
+## Share with another laptop (any network)
+Stop `npm run dev` first, then run `npm run share`. It builds the web app, opens a free tunnel, starts the API and the built app (port 4173) with `APP_URL` set to the tunnel, and prints a public `https://….trycloudflare.com` link once it works.
+- Tunnel: a Cloudflare quick tunnel if [`cloudflared`](https://github.com/cloudflare/cloudflared/releases) is on your PATH (fast, no account; on this laptop it is in `~/.local/bin`). Without it, localhost.run over ssh (nothing to install, but its free tier adds ~4 s to every request).
+- Open that link on this laptop too: writes from `localhost` are refused while sharing.
+- The link changes every run. Ctrl+C stops sharing (the link goes dead).
+- Anyone with the link can open the app, log in with the demo buttons and trigger mail, so stop sharing when the demo is over.
+
 ## Deploying
 Runs locally; hosting is not in scope. What a real deployment would need is listed in [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md) (note: free Render/Railway plans block Gmail SMTP).
 

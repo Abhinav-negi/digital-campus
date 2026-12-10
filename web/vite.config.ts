@@ -28,5 +28,6 @@ export default defineConfig({
       },
     }),
   ],
-  server: { proxy: { '/api': 'http://localhost:3000' } },
+  // The `npm run share` tunnel hosts (Vite refuses unknown Host headers); `vite preview` inherits both settings.
+  server: { proxy: { '/api': 'http://localhost:3000' }, allowedHosts: ['.trycloudflare.com', '.lhr.life'] },
 });
