@@ -9,6 +9,8 @@ import { UserSheet } from './UserSheet';
 
 const STATUS: Record<AdminUser['status'], BadgeKind> = { active: 'open', invited: 'warn', disabled: 'danger' };
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+// Maths, physics and English teachers serve every branch, so they need a department that isn't one.
+const APPLIED = 'Applied Sciences & Humanities';
 
 // AF-02: people directory with filters, Add teacher, and the user sheet (ARCH D1-D4, PROTO admin.html:75-84).
 export function Component() {
@@ -49,7 +51,7 @@ export function Component() {
       {users.hasNextPage && <button type="button" className="btn block" disabled={users.isFetchingNextPage} onClick={() => users.fetchNextPage()}>Load more</button>}
       {opened && <UserSheet user={opened} onClose={() => setOpen(undefined)} />}
       {adding && <FormSheet title="Add teacher" label="Send invite" onClose={() => setAdding(false)}
-        fields={[{ name: 'name', label: 'Name', req: true }, { name: 'email', label: 'Email', type: 'email', req: true }, { name: 'dept', label: 'Department', req: true }]}
+        fields={[{ name: 'name', label: 'Name', req: true }, { name: 'email', label: 'Email', type: 'email', req: true }, { name: 'dept', label: 'Department', type: 'select', options: [...(branches.data ?? []).map((b) => [b.name, b.name] as const), [APPLIED, APPLIED]] }]}
         onSubmit={async (v) => { await m.invite.mutateAsync({ name: String(v.name).trim(), email: String(v.email).trim(), dept: String(v.dept).trim() }); toast('Invite sent.'); }} />}
     </>
   );
