@@ -8,3 +8,22 @@ coverage/
 .DS_Store
 web/dev-dist/
 .data/
+
+# Personal working notes and AI-agent files (kept out of the public repo)
+/ORCHESTRATOR.md
+/INDEX.md
+/HANDOFF.md
+/handoff/
+/tasks/
+/plan/
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+graphify-out/
+/docs/VIVA.md
+/docs/REVIEW.md
+/docs/PARITY.md
+/docs/DEMO.md
+/docs/PLAYBOOK.html
+/docs/*Playbook*.pdf

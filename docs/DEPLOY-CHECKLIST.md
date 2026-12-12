@@ -1,6 +1,6 @@
 # Deploy checklist (D16)
 
-The app is built and verified on localhost first. Going live is mostly **env changes**, because the code switches local ↔ prod by env vars (D14). This page lists everything that is only needed for a real deployment. The full step-by-step guide is OPS-04, later.
+The app is built and verified on localhost first. Going live is mostly **env changes**, because the code switches local ↔ prod by env vars (D14). This page lists everything that is only needed for a real deployment.
 
 ## Env changes (no code)
 | What | Local (now) | Production |
@@ -11,10 +11,10 @@ The app is built and verified on localhost first. Going live is mostly **env cha
 | URLs and cookies | `APP_URL=http://localhost:5173`, `COOKIE_SECURE=false` | `APP_URL=https://your.domain`, `COOKIE_SECURE=true`, `NODE_ENV=production` |
 | First admin | `npm run db:reset` (demo cast) | `SEED_MODE=prod SEED_CHIEF_EMAIL=…` on an empty DB, then change the password on first login |
 
-## Code still to write (parked tasks in INDEX "Deployment (later)")
+## Code still to write
 - [ ] **OPS-03** prod build: one Node process serves `/api/v1` + `web/dist`. The S05 attempt failed at `npm start`, so debug it there.
 - [ ] **S3 driver** in `server/src/lib/storage.ts`: install `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` (it's a stub today). Use `createPresignedPost` with a `content-length-range` and `Content-Type` condition, not a presigned PUT, so S3 enforces size/type like the local driver (R4/FND-11).
-- [ ] **OPS-04** `docs/DEPLOY.md`: one host (Render / Railway / Fly) + a VPS variant (Node 24 + systemd + Caddy).
+- [ ] **OPS-04** a step-by-step deploy guide: one host (Render / Railway / Fly) + a VPS variant (Node 24 + systemd + Caddy).
 - [ ] **OPS-05** CI on GitHub Actions (typecheck, tests, build).
 - [ ] **QA-05** smoke test of the prod build with env changes only.
 

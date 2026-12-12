@@ -1,66 +1,84 @@
 # Digital Campus
 
-A class space + student commons for one institution: an Express 5 API (`server/`) and a React PWA (`web/`).
+A web app for one college. Each class (batch) gets an official class space for its timetable, notices, posts and attendance, and the students share a students-only Commons. It is a TypeScript monorepo: an Express API in `server/` and a React PWA in `web/`.
 
-## Quick start
+## Features
+- **Roles:** student, CR (a student who keeps the class board up to date), teacher, and admin (a badge on a staff account).
+- **Class space:** subjects and timetable, day-by-day schedule changes with clash detection, notices, exams, deadlines and files, teacher posts with "seen" counts and reminders, and semester promotion with read-only past terms.
+- **Attendance:** roll call, or a check-in code that rotates every 20 seconds and flags two students using the same device.
+- **Import:** the app shows a prompt that the CR pastes into any chatbot along with a timetable, syllabus or datesheet. The CR then pastes the JSON reply back and checks an editable preview before saving.
+- **Commons (students only):** a board for Ask, Gig, Market, Lost and Found posts, plus projects to join, challenges, a people directory, message requests, and blocking and reporting. The server blocks teachers from every Commons route.
+- **Admin:** manage people, classes and school setup, moderate the Commons, answer support tickets, and read an audit log of every admin write.
+- **Notifications** in the app, scheduled jobs (`node-cron`) and email (SMTP, or printed to the server log in development).
+- **API docs:** OpenAPI spec at `GET /api/v1/openapi.json`, generated from the zod schemas.
+
+## Tech stack
+| Part | Used |
+|---|---|
+| Language | TypeScript, Node.js 24, npm workspaces |
+| API | Express 5, zod 4, @asteasolutions/zod-to-openapi, nodemailer, node-cron |
+| Database | PostgreSQL 17 with Prisma 6 (local development uses `embedded-postgres`, no Docker) |
+| Web | React 19, Vite, React Router, TanStack Query, openapi-typescript, vite-plugin-pwa |
+| Tests | `node:test`, supertest, jsdom |
+
+## Run it locally
+You need Node.js 24 (see `.nvmrc`).
+
 ```
-cp .env.example .env         # local settings (npm run setup also creates it)
 npm install
-npm run setup                 # once: your Gmail + App Password → .env (see "Email" below); skip to keep mails in the log
-npm run db:start              # postgres:5432, no Docker; keep this terminal open
-npm run db:reset              # demo data (reseed any time)
-npm run dev                   # http://localhost:5173 (API :3000)
-npm test
+cp .env.example .env
+npm run db:start      # Postgres on :5432 with the databases campus and campus_test; keep this terminal open
 ```
-First time on a fresh database (or if tests fail with `relation "Institution" does not exist`), apply the migrations to both databases once, with `npm run db:start` running:
+In a second terminal, the first time only, create the tables in both databases:
 ```
 npm run prisma -w server -- migrate deploy
 DATABASE_URL=postgresql://campus:campus@localhost:5432/campus_test npm run prisma -w server -- migrate deploy
 ```
+Then:
+```
+npm run db:reset      # load demo data (run it again at any time to reseed)
+npm run dev           # web on http://localhost:5173, API on :3000
+npm test
+```
+Other scripts: `npm run typecheck`, `npm run build`, and `npm run gen:api` (regenerates `web/src/api/schema.d.ts` from the API).
 
-## Demo logins
-Every demo account's password is **`abhi8193`**. The login page has one-click buttons for these four:
+### Demo logins
+Every seeded account uses the password **`abhi8193`**, and the login page has one-click buttons for these four:
 
-| Role | Email | Who |
-|---|---|---|
-| Admin (chief) | `admin@demo.edu` | Office of Academics |
-| Teacher | `teacher@demo.edu` | Dr. Meera Iyer, class teacher of CSE 2nd year A |
-| CR | `cr@demo.edu` | Riya Patel, CR of CSE 2nd year A |
-| Student | `student@demo.edu` | Myra Reddy, CSE 2nd year A |
+| Role | Email |
+|---|---|
+| Admin | `admin@demo.edu` |
+| Teacher | `teacher@demo.edu` |
+| CR | `cr@demo.edu` |
+| Student | `student@demo.edu` |
 
-Other seeded accounts keep their emails (e.g. `david.mathew@demo.edu`, `25csea003@students.demo.edu`), same password. Build with `VITE_DEMO_LOGINS=off` to hide the buttons.
+To hide the buttons, build with `VITE_DEMO_LOGINS=off`.
 
-Other scripts: `npm run typecheck`, `npm run build`, `npm run gen:api`.
-
-## Email (one Gmail for everything)
-Without setup, invite and reset emails are printed in the `npm run dev` log. To send real ones:
-1. On your Gmail, turn on 2-Step Verification, then create an App Password at https://myaccount.google.com/apppasswords.
-2. Run `npm run setup` and type your Gmail and the 16-letter App Password. It writes `SMTP_*` and `DEMO_INBOX` into `.env` and sends a test email.
+### Email
+Without any setup, invite and password-reset emails are printed in the `npm run dev` log. To send real mail through Gmail:
+1. Turn on 2-Step Verification for the account and create an [App Password](https://myaccount.google.com/apppasswords).
+2. Run `npm run setup`, then enter the Gmail address and the App Password. This writes `SMTP_*` and `DEMO_INBOX` into `.env` and sends a test email.
 3. Restart `npm run dev`.
 
-The app sends every email from that Gmail. Mail to any `@demo.edu` account is delivered to `you+<name>@gmail.com` (e.g. `admin@demo.edu` → `you+admin@gmail.com`), so all demo users' mail lands in your one inbox, with `[for admin@demo.edu]` in the subject. Invites to real addresses go to those addresses. Gmail allows about 500 emails a day. Tests never send real mail.
+Mail sent to a seeded `@demo.edu` account goes to `you+<name>@gmail.com`, so every demo user's mail lands in one inbox.
 
-## Demo on phones (same Wi-Fi)
-Invite links are built from `APP_URL`, so `localhost` links won't open on a phone.
-1. Find the laptop's Wi-Fi address with `hostname -I` (e.g. `192.168.1.20`).
-2. In `.env`: `APP_URL=http://192.168.1.20:5173`, then start the web app with `npm run dev -w web -- --host` (and the server with `npm run dev -w server`).
-3. Open `http://192.168.1.20:5173` on the laptop **and** the phones. Writes check that the browser's origin matches `APP_URL`, so `localhost` won't work in this setup.
+### Testing on phones (same Wi-Fi)
+Invite links are built from `APP_URL`, and the server refuses writes from any other origin.
+1. Find the laptop's address, for example with `hostname -I`.
+2. In `.env`, set `APP_URL=http://<that address>:5173`.
+3. Start the API with `npm run dev -w server` and the web app with `npm run dev -w web -- --host`.
+4. Open `http://<that address>:5173` on the laptop and the phones.
 
-## Share with another laptop (any network)
-Stop `npm run dev` first, then run `npm run share`. It builds the web app, opens a free tunnel, starts the API and the built app (port 4173) with `APP_URL` set to the tunnel, and prints a public `https://….trycloudflare.com` link once it works.
-- Tunnel: a Cloudflare quick tunnel if [`cloudflared`](https://github.com/cloudflare/cloudflared/releases) is on your PATH (fast, no account; on this laptop it is in `~/.local/bin`). Without it, localhost.run over ssh (nothing to install, but its free tier adds ~4 s to every request).
-- Open that link on this laptop too: writes from `localhost` are refused while sharing.
-- The link changes every run. Ctrl+C stops sharing (the link goes dead).
-- Anyone with the link can open the app, log in with the demo buttons and trigger mail, so stop sharing when the demo is over.
+### Share a temporary public link
+Run `npm run share` (with `npm run dev` stopped). It builds the web app, serves it on port 4173 and opens a public tunnel. The tunnel uses [`cloudflared`](https://github.com/cloudflare/cloudflared/releases) if it is installed and falls back to localhost.run over ssh. The link changes on every run and stops working when you press Ctrl+C. Anyone with the link can log in with the demo buttons, so stop sharing when you are done.
 
-## Deploying
-Runs locally; hosting is not in scope. What a real deployment would need is listed in [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md) (note: free Render/Railway plans block Gmail SMTP).
+## Deployment
+So far the app has been built and tested only on localhost. [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md) lists what a real deployment still needs, including the S3 storage driver, which is a stub for now (files are stored on local disk).
 
 ## Docs
-- [ORCHESTRATOR.md](ORCHESTRATOR.md): how the build is run
-- [ARCHITECTURE.md](ARCHITECTURE.md): decisions, stack, data model, API
+- [ARCHITECTURE.md](ARCHITECTURE.md): decisions, roles, data model, API and key flows
 - [DESIGN.md](DESIGN.md): the visual system
-- [INDEX.md](INDEX.md): the task board
-- [docs/VIVA.md](docs/VIVA.md): tech stack, why each choice, and likely viva questions
-- [docs/DEMO.md](docs/DEMO.md): demo walk-through and results
-- [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md): what's left for a real deployment
+- [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md): what's left before going live
+
+## Licence
+No licence file has been added yet.

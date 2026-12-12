@@ -1,4 +1,4 @@
-// Translation of ARCHITECTURE.md §7. Frozen after FND-02: request changes from the orchestrator.
+// Translation of ARCHITECTURE.md §7.
 // Conventions: cuid ids, createdAt/updatedAt everywhere, calendar dates as @db.Date, times as "HH:MM" strings.
 // Users are disabled, never deleted: history (authors, attendance, audit) uses Restrict so a stray delete fails loudly.
 // Not modelled here (raw SQL in the init migration): partial unique index "Term_one_active_per_class".
