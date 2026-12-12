@@ -8,7 +8,7 @@ import { remindersRouter } from './reminders.js';
 import { todayRouter } from './today.js';
 import { upcomingRouter } from './upcoming.js';
 
-// Aggregator (ORCHESTRATOR §6): a task adds one import + one `router.use(sub)` line above the stub.
+// Aggregator: each sub-module adds one import + one `router.use(sub)` line above the stub.
 const router = Router();
 router.use(auth()); // Every /me route needs a session.
 router.use(deleteMeRouter);

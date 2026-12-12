@@ -11,7 +11,7 @@ import school from './school.js';
 import students from './students.js';
 import users from './users.js';
 
-// Aggregator (ORCHESTRATOR §6): a task adds one import + one `router.use(sub)` line above the stub.
+// Aggregator: each sub-module adds one import + one `router.use(sub)` line above the stub.
 const router = Router();
 router.use(admin()); // Every /admin route is admins-only (ARCH §3).
 router.use(users);

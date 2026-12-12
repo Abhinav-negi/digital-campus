@@ -1,12 +1,11 @@
 # Digital Campus: Design
 
-> A complete breakdown of the prototype's design (`../digital-campus-mvp/style.css` + the `<style>` blocks in each page), written so it can be recreated exactly.
-> **Rule for builders:** port `style.css` verbatim into `web/src/styles/style.css`, and reuse its class names. Don't invent new visual language. If a screen needs something new, build it from the tokens below.
+> The visual system of the web app. The styles live in `web/src/styles/` (`style.css` plus one file per area). Reuse the class names and tokens below rather than adding new visual language.
 
 ---
 
 ## 1. Philosophy
-The design came out of the five-person council (`../concil.md`). Each voice left a rule:
+The design draws on five product voices. Each left a rule:
 
 | Voice | Rule in the interface |
 |---|---|
@@ -147,13 +146,3 @@ Tap targets ≥44px. 16px inputs. A visible focus ring. `aria-pressed` on toggle
 | Indian "bunk manager" apps | The "Safe by N / Attend the next N" attendance language |
 | GitHub | "Good first issue" style roles needed; contribution logs |
 
----
-
-## 11. Recreate checklist
-1. Josefin Sans, 17px base, the 8-pt tokens, the three palettes as body classes.
-2. Rail + main on desktop, bottom nav + FAB at ≤860px.
-3. Cards flat with hairlines; one shadow; pill buttons, chips and tabs.
-4. Notionists avatars everywhere a person appears, with branch/year beside their name.
-5. Sheets for every detail and form (bottom sheets on phones), and a toast for every action.
-6. Kind colours for the Commons; status colours for attendance and availability.
-7. Illustrated empty states with one kind sentence.

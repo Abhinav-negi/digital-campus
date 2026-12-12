@@ -1,8 +1,7 @@
 # Digital Campus: Architecture
 
-> The overview of the whole system. Task files cite sections as **ARCH §n**, so read only the sections a task names.
-> Product spec: `../Digital_Campus.md` (cited as **SPEC §n**). Visual system: `DESIGN.md`. Prototype: `../digital-campus-mvp/` (cited as **PROTO file:lines**).
-> **If this file and SPEC disagree, this file wins** until task `DOC-01` syncs the spec.
+> The overview of the whole system. Code comments cite its sections as **ARCH §n** and its decisions as **Dn**. Visual system: [DESIGN.md](DESIGN.md).
+> Comments may also cite **SPEC §n** (the original product spec) and **PROTO** (the HTML prototype); neither is in this repo.
 
 ---
 
@@ -33,7 +32,7 @@ Architecture in one line: **one TypeScript monorepo → one container (REST API 
 | D12 | Scope v1 = **full prototype parity**. Deferred: GitHub commit sync, the LeetCode summary, web push, offline attendance sync (see §15). |
 | D13 | Later: **branch-scoped admins** (HOD per branch). |
 | D14 | **No Docker anywhere** (S04). Dev Postgres 17 = `npm run db:start` (`embedded-postgres`, no sudo). `SMTP_HOST` empty → emails are printed to the server log. `S3_ENDPOINT` empty → files live on local disk (`.data/uploads`) behind the same presign API. Prod is a plain Node process (`npm run build && npm start`); every host above runs Node natively. Prod still switches by env vars only. |
-| D16 | **Project-ready first, ship-ready later (S06).** Build and verify everything on localhost (local Postgres, local disk files, real email via Gmail SMTP). Deployment-only work (prod build, deploy guide, CI, S3 driver, prod smoke) is parked in INDEX "Deployment (later)" and listed in `docs/DEPLOY-CHECKLIST.md`. Code still switches by env vars only, so nothing is removed. |
+| D16 | **Project-ready first, ship-ready later (S06).** Build and verify everything on localhost (local Postgres, local disk files, real email via Gmail SMTP). Deployment-only work (prod build, deploy guide, CI, S3 driver, prod smoke) is listed in `docs/DEPLOY-CHECKLIST.md`. Code still switches by env vars only, so nothing is removed. |
 | D15 | **One institution per deployment in v1.** `institutionId` stays on top-level rows (ARCH §7), but admin queries are not scoped by it. Turning on multi-institution means scoping every admin and staff lookup by `institutionId` first (QA-04 checks this). |
 | D17 | **An invited student may be CR (S09, user decision).** The new-class wizard picks the CR before anyone has accepted an invite. `PUT /classes/:id/cr` accepts active or invited members (disabled refused); the role sits on `ClassMember`, so it takes effect when they accept. |
 | D18 | **Login limiter keyed on IP + email (S12).** A lab logs in from one NAT address, so the login limiter counts per (IP, normalised email) with a loose per-IP ceiling (300/15 min) and a per-account ceiling across IPs (30/15 min; the accepted cost is that someone can lock one account for 15 min). Forgot: 30/min per IP + 10/min per email. Keys are length-bounded and the in-memory map is hard-capped (single process only). Found by QA-02a (F7); hardened after the S12 security review. FND-10 adds per-user write throttles (`perUser`: messages/answers/tickets/presign 30/min, invite resend 20/h, remind 5/h per post; forgot also 3 per 15 min per email) and a daily 03:10 `purgeStale` job (read notifications >90 d, expired sessions, used-and-expired reset/invite tokens). |
@@ -107,10 +106,10 @@ Realtime = **polling** (check-in list every 2s, seen counts and notifications ev
 ## 6. Repo layout
 ```
 digital-campus/
-  ORCHESTRATOR.md  ARCHITECTURE.md  DESIGN.md  INDEX.md  handoff/  tasks/
+  ARCHITECTURE.md  DESIGN.md  README.md  .env.example
   package.json            workspaces + root scripts (dev, test, db:start, db:reset, gen:api, build, start)
   scripts/db.mjs          local Postgres (D14) · .data/ (gitignored: pg data, uploads)
-  .env.example  README.md  docs/DEPLOY.md
+  docs/DEPLOY-CHECKLIST.md   what a real deployment still needs
   server/
     prisma/schema.prisma  prisma/seed.ts
     src/index.ts          boot: config → app.listen → jobs
@@ -129,8 +128,6 @@ digital-campus/
     src/lib/dates.ts               fmt / rel (PROTO data.js:323-324)
     src/routes/landing · auth · onboarding · student/* · teacher/* · admin/*
 ```
-**Shared files only the orchestrator edits:** `prisma/schema.prisma`, `src/app.ts` router registry, root `package.json`, `INDEX.md`. Agents report needed changes instead of editing them.
-
 ---
 
 ## 7. Data model
@@ -245,7 +242,7 @@ npm run db:reset              # truncate + seed (PROTO data.js cast); fresh DB: 
 npm run dev                   # server :3000 (tsx watch) + web :5173 (proxy /api → :3000)
 npm test
 ```
-Seed logins (demo password `campus123`): chief admin `academics@demo.edu`, teacher `meera.iyer@demo.edu`, CR student Riya Patel, plus the rest of the PROTO cast.
+Fresh database: run `prisma migrate deploy` before seeding (see the README). Demo logins are listed in the README.
 
 ---
 
@@ -253,7 +250,7 @@ Seed logins (demo password `campus123`): chief admin `academics@demo.edu`, teach
 - **One Node process**: `npm ci && npm run build`, then `npm start` (= `prisma migrate deploy && node dist/index.js`), serving `/api/v1` and `web/dist`. No Dockerfile (D14); add one only if a host demands it.
 - **Switching from local = env vars only**: `DATABASE_URL` (Neon/Supabase/RDS), `S3_*` (S3/R2), `SMTP_*` (Resend/SES), `APP_URL`, `COOKIE_SECURE=true`.
 - Any Node host (Render, Railway, Fly, a VPS with Node 24 + systemd). HTTPS terminated by the host. Daily DB backups by the provider.
-- Details: `docs/DEPLOY-CHECKLIST.md` now (D16); the full `docs/DEPLOY.md` is task OPS-04, later.
+- Details: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md) (D16).
 
 ---
 
