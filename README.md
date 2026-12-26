@@ -1,6 +1,14 @@
 # Digital Campus
 
-A web app for one college. Each class (batch) gets an official class space for its timetable, notices, posts and attendance, and the students share a students-only Commons. It is a TypeScript monorepo: an Express API in `server/` and a React PWA in `web/`.
+A web app for one college, with an official space for every class and a Commons that belongs to the students.
+
+![A student's class page, with a pinned notice and the weekly timetable](docs/class.png)
+
+Each class (batch) keeps its timetable, notices, posts and attendance in one place. In the Commons, students from every branch and year can ask for help, buy and sell things, or find a team for a project.
+
+![The Commons, showing a featured project that students can ask to join](docs/commons.png)
+
+The pictures show the demo data that comes with the project.
 
 ## Features
 - **Roles:** student, CR (a student who keeps the class board up to date), teacher, and admin (a badge on a staff account).
@@ -13,6 +21,8 @@ A web app for one college. Each class (batch) gets an official class space for i
 - **API docs:** OpenAPI spec at `GET /api/v1/openapi.json`, generated from the zod schemas.
 
 ## Tech stack
+A TypeScript monorepo: the Express API is in `server/` and the React PWA is in `web/`.
+
 | Part | Used |
 |---|---|
 | Language | TypeScript, Node.js 24, npm workspaces |
@@ -26,6 +36,7 @@ You need Node.js 24 (see `.nvmrc`).
 
 ```
 npm install
+npm run db:generate -w server   # build the Prisma client (newer npm versions skip this during install)
 cp .env.example .env
 npm run db:start      # Postgres on :5432 with the databases campus and campus_test; keep this terminal open
 ```
